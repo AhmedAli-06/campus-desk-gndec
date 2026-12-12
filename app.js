@@ -8,6 +8,8 @@
   const input = document.getElementById("input");
   const sugg = document.getElementById("sugg");
   const clearBtn = document.getElementById("clearBtn");
+  const sendBtn = form.querySelector("button.send");
+  const touch = window.matchMedia("(hover: none)").matches;
   let busy = false;
 
   function el(tag, className, text) {
@@ -19,6 +21,24 @@
 
   function scrollDown() {
     log.scrollTop = log.scrollHeight;
+  }
+
+  /* A tap must work on the first touch, even while the phone keyboard is open.
+     pointerdown fires before the input loses focus, so nothing is swallowed. */
+  function onTap(node, handler) {
+    let last = 0;
+    function run(event) {
+      const now = Date.now();
+      if (now - last < 350) return;
+      last = now;
+      handler(event);
+    }
+    node.addEventListener("pointerdown", function (event) {
+      if (event.button > 0) return;
+      event.preventDefault();
+      run(event);
+    });
+    node.addEventListener("click", run);
   }
 
   function bubble(role, text) {
@@ -105,12 +125,15 @@
     log.appendChild(me.msg);
     const typing = showTyping();
 
+    /* Close the phone keyboard so the answer is not hidden behind it. */
+    if (touch) input.blur();
+
     window.setTimeout(function () {
       const result = engine.ask(question);
       typing.remove();
       addAnswer(result.answer, result);
       busy = false;
-      input.focus();
+      /* Focus is not moved back to the input, so the keyboard does not reopen. */
     }, 420);
   }
 
@@ -119,15 +142,35 @@
     ask(input.value);
   });
 
-  sugg.addEventListener("click", function (event) {
+  onTap(sendBtn, function () {
+    ask(input.value);
+  });
+
+  onTap(sugg, function (event) {
     const chip = event.target.closest("button[data-q]");
     if (chip) ask(chip.dataset.q);
   });
 
-  clearBtn.addEventListener("click", function () {
+  onTap(clearBtn, function () {
     log.innerHTML = "";
     document.body.classList.remove("chatting");
     input.value = "";
-    input.focus();
+    input.blur();
   });
+
+  /* Phone keyboard: free up space while typing, and keep the last message in view. */
+  if (touch) {
+    input.addEventListener("focus", function () {
+      document.body.classList.add("kb");
+    });
+    input.addEventListener("blur", function () {
+      document.body.classList.remove("kb");
+    });
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () {
+      if (document.activeElement === input) scrollDown();
+    });
+  }
 })();
