@@ -683,7 +683,8 @@ input:focus-visible {
   }
 
   .log {
-    max-height: 60dvh;
+    max-height: none;
+    overflow: visible;
     padding-top: 32px;
   }
 
