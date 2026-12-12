@@ -70,8 +70,8 @@ score = 0.42 × cosine(TF-IDF) + 0.18 × Jaccard + 0.20 × keyword overlap + 0.2
 6. **Decide.** A score of 0.34 or more answers the question. A lower score asks for
    a clearer question and suggests topics.
 
-The **Match trace** panel shows each step: tokens, stems, spelling fixes, candidate
-scores and the threshold decision.
+Each answer shows its match line (topic and score) and a **Match details** section with
+the tokens, stems, spelling fixes, top three scores and the threshold.
 
 ## AI syllabus mapping
 
@@ -87,7 +87,7 @@ scores and the threshold decision.
 | Levenshtein edit distance | Fuzzy matching for spelling mistakes | `nlp.js` |
 | Threshold based classification | Score must pass 0.34, else ask again | `match.js` |
 | Knowledge base and rule based expert system | The 25 question/answer pairs | `knowledge-base.js` |
-| Explainable reasoning | Match trace shows tokens, scores and the decision | `app.js` |
+| Explainable reasoning | Match details show tokens, scores and the decision | `app.js` |
 
 ## Add or change a question
 
@@ -102,7 +102,7 @@ The engine builds the vectors at page load, so there is no training step.
 - `knowledge-base.js` – 25 campus answers, variants, pattern rules
 - `nlp.js` – tokenizer, stemmer, TF-IDF, cosine, Jaccard, Levenshtein
 - `match.js` – scoring, threshold, fallback
-- `app.js` – chat behaviour and the match trace
+- `app.js` – chat behaviour and match details
 - `check-matching.js` – rephrasing and typo check
 
 ## Note on facts
