@@ -1,4 +1,4 @@
-/* app.js — chat UI and match trace for the Campus Assistant. */
+/* app.js — chat UI, suggestions and match details for the Campus Assistant. */
 (function () {
   "use strict";
 
@@ -6,9 +6,8 @@
   const log = document.getElementById("log");
   const form = document.getElementById("composer");
   const input = document.getElementById("input");
-  const traceBody = document.getElementById("traceBody");
+  const sugg = document.getElementById("sugg");
   const clearBtn = document.getElementById("clearBtn");
-  const introMarkup = log.innerHTML;
   let busy = false;
 
   function el(tag, className, text) {
@@ -22,35 +21,16 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  function messageNode(role, text) {
+  function bubble(role, text) {
     const msg = el("div", "msg " + role);
-    msg.appendChild(el("p", "who", role === "user" ? "You" : "GNDEC assistant"));
+    msg.appendChild(el("div", "who", role === "me" ? "Me" : "Campus AI"));
+    const bub = el("div", "bub");
     String(text)
       .split("\n")
       .filter((line) => line.trim())
-      .forEach((line) => msg.appendChild(el("p", "text", line.trim())));
-    return msg;
-  }
-
-  function addMessage(role, text, note) {
-    const msg = messageNode(role, text);
-    if (note) msg.appendChild(el("p", "match-note", note));
-    log.appendChild(msg);
-    scrollDown();
-    return msg;
-  }
-
-  function showTyping() {
-    const msg = el("div", "msg bot");
-    msg.appendChild(el("p", "who", "GNDEC assistant"));
-    const dots = el("div", "typing");
-    dots.appendChild(el("span"));
-    dots.appendChild(el("span"));
-    dots.appendChild(el("span"));
-    msg.appendChild(dots);
-    log.appendChild(msg);
-    scrollDown();
-    return msg;
+      .forEach((line) => bub.appendChild(el("p", "", line.trim())));
+    msg.appendChild(bub);
+    return { msg: msg, bub: bub };
   }
 
   function noteFor(result) {
@@ -59,90 +39,76 @@
     return "No strong match · best " + Math.round(result.score * 100) + "%";
   }
 
-  function traceSection(title) {
-    const block = el("div", "trace-block");
-    block.appendChild(el("p", "trace-label", title));
-    return block;
+  function line(parent, label, value) {
+    const row = el("div", "mini-row");
+    row.appendChild(el("span", "", label));
+    row.appendChild(el("span", "", value));
+    parent.appendChild(row);
   }
 
-  function tokenList(label, words) {
-    const block = traceSection(label);
-    const wrap = el("div", "tokens");
-    if (!words.length) wrap.appendChild(el("span", "token empty", "none"));
-    words.forEach((w) => wrap.appendChild(el("span", "token", w)));
-    block.appendChild(wrap);
-    traceBody.appendChild(block);
+  function addDetails(bub, result) {
+    const details = el("details", "mini");
+    details.appendChild(el("summary", "", "Match details"));
+    const body = el("div", "mini-body");
+
+    if (result.analysis) {
+      line(body, "tokens", result.analysis.tokens.join(" ") || "none");
+      line(body, "stems", result.analysis.stems.join(" ") || "none");
+      if (result.analysis.corrections && result.analysis.corrections.length) {
+        line(
+          body,
+          "spelling",
+          result.analysis.corrections.map((c) => c.from + " → " + c.to).join(", ")
+        );
+      }
+    }
+
+    if (result.type === "kb" && result.candidates && result.candidates.length) {
+      const top = result.candidates.slice(0, 3);
+      top.forEach((c) => line(body, c.topic, Math.round(c.total * 100) + "%"));
+    }
+
+    line(body, "threshold", String(engine.THRESHOLD));
+    details.appendChild(body);
+    bub.appendChild(details);
   }
 
-  function renderTrace(result) {
-    traceBody.innerHTML = "";
-    const analysis = result.analysis;
+  function addAnswer(text, result) {
+    const built = bubble("ai", text);
+    built.bub.appendChild(el("span", "src", noteFor(result)));
+    addDetails(built.bub, result);
+    log.appendChild(built.msg);
+    scrollDown();
+  }
 
-    if (result.type === "rule") {
-      tokenList("Query tokens", analysis.tokens);
-      tokenList("Stems", analysis.stems);
-      const block = traceSection("Decision");
-      block.appendChild(el("p", "decision no", "A regular expression rule matched first: " + result.rule + "."));
-      traceBody.appendChild(block);
-      return;
-    }
-
-    tokenList("Query tokens", analysis.tokens);
-    tokenList("Stems", analysis.stems);
-    if (analysis.corrections && analysis.corrections.length) {
-      tokenList(
-        "Spelling fixes",
-        analysis.corrections.map((c) => c.from + " → " + c.to)
-      );
-    }
-
-    if (result.candidates.length) {
-      const block = traceSection("Candidate scores");
-      result.candidates.forEach((c, i) => {
-        const row = el("div", "score-row" + (i === 0 ? " top" : ""));
-        row.appendChild(el("span", "score-name", c.topic));
-        row.appendChild(el("span", "score-val", Math.round(c.total * 100) + "%"));
-        const bar = el("div", "bar");
-        const fill = el("span");
-        fill.style.width = Math.max(2, Math.round(c.total * 100)) + "%";
-        bar.appendChild(fill);
-        row.appendChild(bar);
-        block.appendChild(row);
-      });
-      traceBody.appendChild(block);
-    }
-
-    const weights = traceSection("Weighted score");
-    weights.appendChild(
-      el(
-        "p",
-        "mono-line",
-        "cosine .42 + jaccard .18 + keyword .20 + edit .20"
-      )
-    );
-    weights.appendChild(el("p", "mono-line", "accept when score >= " + engine.THRESHOLD));
-    const decision =
-      result.type === "kb"
-        ? "Accepted: " + result.topic + "."
-        : "Below threshold, so the bot asks for a clearer question.";
-    weights.appendChild(el("p", "decision" + (result.type === "kb" ? "" : " no"), decision));
-    traceBody.appendChild(weights);
+  function showTyping() {
+    const built = bubble("ai", "");
+    built.bub.innerHTML = "";
+    const dots = el("div", "typing");
+    dots.appendChild(el("span"));
+    dots.appendChild(el("span"));
+    dots.appendChild(el("span"));
+    built.bub.appendChild(dots);
+    log.appendChild(built.msg);
+    scrollDown();
+    return built.msg;
   }
 
   function ask(text) {
-    const question = text.trim();
+    const question = String(text || "").trim();
     if (!question || busy) return;
     busy = true;
-    log.classList.add("has-chat");
-    addMessage("user", question);
+    document.body.classList.add("chatting");
     input.value = "";
+
+    const me = bubble("me", question);
+    log.appendChild(me.msg);
     const typing = showTyping();
 
     window.setTimeout(function () {
       const result = engine.ask(question);
       typing.remove();
-      addMessage("bot", result.answer, noteFor(result));
-      renderTrace(result);
+      addAnswer(result.answer, result);
       busy = false;
       input.focus();
     }, 420);
@@ -153,20 +119,15 @@
     ask(input.value);
   });
 
-  log.addEventListener("click", function (event) {
-    const chip = event.target.closest(".chip");
-    if (chip) ask(chip.dataset.q || chip.textContent);
+  sugg.addEventListener("click", function (event) {
+    const chip = event.target.closest("button[data-q]");
+    if (chip) ask(chip.dataset.q);
   });
 
   clearBtn.addEventListener("click", function () {
-    log.innerHTML = introMarkup;
-    log.classList.remove("has-chat");
-    traceBody.innerHTML =
-      '<div class="trace-block"><p class="trace-label">Pipeline</p>' +
-      '<ol class="pipeline"><li>Regex pattern rules</li><li>Tokenize, remove stop words</li>' +
-      "<li>Stem the words</li><li>TF-IDF cosine + Jaccard</li><li>Keyword and edit distance</li>" +
-      "<li>Compare with the threshold</li></ol></div>" +
-      '<p class="trace-idle">Ask a question to see the tokens, the top matches and the score.</p>';
+    log.innerHTML = "";
+    document.body.classList.remove("chatting");
+    input.value = "";
     input.focus();
   });
 })();

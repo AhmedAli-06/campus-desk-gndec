@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Campus Desk · GNDEC Bidar</title>
+    <title>Campus AI · GNDEC Bidar</title>
     <meta
       name="description"
       content="Campus assistant for GNDEC Bidar, built with pattern matching, TF-IDF cosine, Jaccard and edit distance from the AI syllabus."
@@ -11,109 +11,60 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2316150f'/%3E%3Crect x='10' y='10' width='20' height='20' transform='rotate(45 20 20)' fill='none' stroke='%23c2402a' stroke-width='2'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2314284b'/%3E%3Cpath d='M20 9l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%23c9961a'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="frame">
-      <header class="masthead">
-        <div class="brand">
-          <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-            <rect x="10" y="10" width="20" height="20" transform="rotate(45 20 20)" fill="none" stroke="currentColor" stroke-width="1.6" />
-            <circle cx="20" cy="20" r="2.4" fill="currentColor" />
-          </svg>
-          <span class="brand-name">Campus Desk</span>
-          <span class="brand-college">GNDEC Bidar</span>
-        </div>
-        <button class="ghost" id="clearBtn" type="button">Clear chat</button>
+    <div class="glow" aria-hidden="true"></div>
+    <button class="reset" id="clearBtn" type="button">New chat</button>
+
+    <div class="app">
+      <header>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M9 2l1.9 5.1L16 9l-5.1 1.9L9 16l-1.9-5.1L2 9l5.1-1.9z" />
+          <path d="M17.5 10l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" />
+        </svg>
+        <h1>Ask our Campus AI anything</h1>
+        <p>GNDEC Bidar</p>
       </header>
 
-      <main class="workspace">
-        <section class="chat">
-          <div class="log" id="log" role="log" aria-live="polite" aria-label="Conversation">
-            <div class="intro">
-              <p class="eyebrow">AI project · CSE 5th semester</p>
-              <h1>Ask the campus.<br /><em>Get a clear answer.</em></h1>
-              <p class="intro-copy">
-                Admissions, branches, hostel, exams, placements, and the AI subject. The desk learns 25 campus
-                questions and still answers when you reword them.
-              </p>
-              <p class="chips-label">Start here</p>
-              <div class="chips" id="chips">
-                <button class="chip" type="button" data-q="What courses does GNDEC offer?">
-                  <span class="chip-num">01</span>
-                  <span class="chip-text">What courses does GNDEC offer?</span>
-                  <span class="chip-arrow" aria-hidden="true">↗</span>
-                </button>
-                <button class="chip" type="button" data-q="Hostel facilities and fees?">
-                  <span class="chip-num">02</span>
-                  <span class="chip-text">Hostel facilities and fees?</span>
-                  <span class="chip-arrow" aria-hidden="true">↗</span>
-                </button>
-                <button class="chip" type="button" data-q="When are the semester exams?">
-                  <span class="chip-num">03</span>
-                  <span class="chip-text">When are the semester exams?</span>
-                  <span class="chip-arrow" aria-hidden="true">↗</span>
-                </button>
-                <button class="chip" type="button" data-q="How do I get an internship?">
-                  <span class="chip-num">04</span>
-                  <span class="chip-text">How do I get an internship?</span>
-                  <span class="chip-arrow" aria-hidden="true">↗</span>
-                </button>
-              </div>
-            </div>
-          </div>
+      <main id="log" role="log" aria-live="polite" aria-label="Conversation"></main>
 
-          <form class="composer" id="composer" autocomplete="off">
-            <label class="sr-only" for="input">Your question</label>
-            <input
-              id="input"
-              name="question"
-              type="text"
-              placeholder="Ask about GNDEC Bidar…"
-              required
-              maxlength="200"
-              autocomplete="off"
-            />
-            <button type="submit" class="send">
-              Send
-              <span aria-hidden="true">→</span>
-            </button>
-          </form>
-          <p class="fineprint">
-            Facts from gndecb.ac.in. Confirm changes with the college office. Pattern matching · TF-IDF cosine ·
-            Jaccard · edit distance.
-          </p>
-        </section>
+      <div class="dock">
+        <p class="sugg-label">Suggestions on what to ask</p>
+        <div class="sugg" id="sugg">
+          <button type="button" data-q="What courses does GNDEC offer?">What courses does GNDEC offer?</button>
+          <button type="button" data-q="Hostel facilities and fees?">Hostel facilities and fees?</button>
+          <button type="button" data-q="When are the semester exams?">When are the semester exams?</button>
+          <button type="button" data-q="How do I get an internship?">How do I get an internship?</button>
+        </div>
 
-        <aside class="trace" aria-label="Match trace">
-          <div class="trace-head">
-            <p class="trace-kicker">Under the hood</p>
-            <h2>Match trace</h2>
-            <p class="trace-sub">How each answer is chosen.</p>
-          </div>
-          <div class="trace-body" id="traceBody">
-            <div class="trace-block">
-              <p class="trace-label">Pipeline</p>
-              <ol class="pipeline">
-                <li>Regex pattern rules</li>
-                <li>Tokenize, drop stop words</li>
-                <li>Stem the words</li>
-                <li>TF-IDF cosine + Jaccard</li>
-                <li>Keyword and edit distance</li>
-                <li>Compare with the threshold</li>
-              </ol>
-            </div>
-            <p class="trace-idle">Ask a question to see the tokens, the top matches, and the score.</p>
-          </div>
-        </aside>
-      </main>
+        <form id="composer" autocomplete="off">
+          <label class="sr-only" for="input">Your question</label>
+          <input
+            id="input"
+            name="question"
+            type="text"
+            placeholder="Ask me anything about GNDEC Bidar"
+            maxlength="200"
+            autocomplete="off"
+            required
+          />
+          <button class="send" type="submit" aria-label="Send">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 5l26 11L3 27l4-11z" />
+              <path d="M7 16h11" />
+            </svg>
+          </button>
+        </form>
+        <p class="foot">Answers may be incomplete. Confirm important details with the college office.</p>
+      </div>
     </div>
 
     <script src="knowledge-base.js"></script>
