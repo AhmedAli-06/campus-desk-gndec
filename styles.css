@@ -72,7 +72,7 @@ body {
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition: color 200ms cubic-bezier(0.22, 0.61, 0.36, 1), border-color 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .reset:hover {
@@ -97,14 +97,14 @@ header {
   flex: none;
   padding-top: clamp(30px, 11vh, 104px);
   text-align: center;
-  transition: padding 300ms ease;
+  transition: padding 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 header svg {
   width: 34px;
   height: 34px;
   color: var(--navy);
-  transition: width 300ms ease, height 300ms ease;
+  transition: width 420ms cubic-bezier(0.22, 0.61, 0.36, 1), height 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 header h1 {
@@ -112,7 +112,7 @@ header h1 {
   font-size: clamp(20px, 2.4vw, 26px);
   font-weight: 500;
   letter-spacing: -0.01em;
-  transition: margin 300ms ease, font-size 300ms ease;
+  transition: margin 420ms cubic-bezier(0.22, 0.61, 0.36, 1), font-size 420ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 header p {
@@ -150,6 +150,7 @@ body.chatting header p {
   gap: 14px;
   padding: 30px 2px 18px;
   overflow-y: auto;
+  scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
@@ -167,7 +168,7 @@ body.chatting header p {
   display: flex;
   flex-direction: column;
   max-width: 86%;
-  animation: in 250ms ease both;
+  animation: in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .msg.me {
@@ -251,6 +252,11 @@ body.chatting header p {
   cursor: pointer;
   color: var(--navy);
   list-style: none;
+  transition: color 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.mini summary:hover {
+  color: var(--gold);
 }
 
 .mini summary::-webkit-details-marker {
@@ -273,6 +279,7 @@ body.chatting header p {
   background: #fafbfd;
   line-height: 1.7;
   word-break: break-word;
+  animation: fade 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .mini-body b {
@@ -303,7 +310,7 @@ body.chatting header p {
   height: 6px;
   border-radius: 50%;
   background: var(--gold);
-  animation: b 1s infinite;
+  animation: b 1.15s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .typing span:nth-child(2) {
@@ -330,7 +337,13 @@ body.chatting header p {
 @keyframes in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px) scale(0.99);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }
 
@@ -367,7 +380,7 @@ body.chatting header p {
   line-height: 1.35;
   text-align: left;
   cursor: pointer;
-  transition: background 150ms ease, transform 150ms ease;
+  transition: background 200ms cubic-bezier(0.22, 0.61, 0.36, 1), transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .sugg button:hover {
@@ -382,7 +395,7 @@ form {
   border: 1px solid var(--line);
   border-radius: 9px;
   background: #fff;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 200ms cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 form:focus-within {
@@ -418,7 +431,7 @@ button.send {
   background: none;
   color: var(--navy);
   cursor: pointer;
-  transition: color 150ms ease;
+  transition: color 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 button.send:hover:not(:disabled) {
