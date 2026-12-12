@@ -171,11 +171,11 @@ body.chatting header p {
 }
 
 .msg.me {
-  align-self: flex-start;
+  align-self: flex-end;
 }
 
 .msg.ai {
-  align-self: flex-end;
+  align-self: flex-start;
 }
 
 .who {
@@ -188,12 +188,12 @@ body.chatting header p {
 }
 
 .msg.me .who {
-  padding-left: 2px;
+  align-self: flex-end;
+  padding-right: 2px;
 }
 
 .msg.ai .who {
-  align-self: flex-end;
-  padding-right: 2px;
+  padding-left: 2px;
 }
 
 .bub {
@@ -211,12 +211,12 @@ body.chatting header p {
   background: var(--navy);
   border-color: var(--navy);
   color: #fff;
-  border-radius: 10px 10px 10px 3px;
+  border-radius: 10px 10px 3px 10px;
 }
 
 .msg.ai .bub {
   border-left: 3px solid var(--gold);
-  border-radius: 10px 10px 3px 10px;
+  border-radius: 10px 10px 10px 3px;
 }
 
 .bub p {
