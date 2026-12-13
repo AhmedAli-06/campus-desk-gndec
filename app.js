@@ -146,7 +146,40 @@
     ask(input.value);
   });
 
-  onTap(sugg, function (event) {
+  /* The suggestion row scrolls sideways on a phone. A chip sends only on a
+     clean tap: a drag that moves the row, or a long press, does nothing. */
+  let chipStart = null;
+  let chipLast = 0;
+
+  sugg.addEventListener(
+    "pointerdown",
+    function (event) {
+      chipStart = event.target.closest("button[data-q]")
+        ? { x: event.clientX, y: event.clientY, t: Date.now(), id: event.pointerId }
+        : null;
+    },
+    { passive: true }
+  );
+
+  sugg.addEventListener("pointerup", function (event) {
+    const start = chipStart;
+    chipStart = null;
+    if (!start || event.pointerId !== start.id) return;
+    const moved = Math.abs(event.clientX - start.x) > 10 || Math.abs(event.clientY - start.y) > 10;
+    if (moved || Date.now() - start.t > 700) return;
+    const chip = event.target.closest("button[data-q]");
+    if (!chip) return;
+    chipLast = Date.now();
+    ask(chip.dataset.q);
+  });
+
+  sugg.addEventListener("pointercancel", function () {
+    chipStart = null;
+  });
+
+  /* Keyboard and mouse clicks, without a second send after a tap. */
+  sugg.addEventListener("click", function (event) {
+    if (Date.now() - chipLast < 500) return;
     const chip = event.target.closest("button[data-q]");
     if (chip) ask(chip.dataset.q);
   });
