@@ -12,6 +12,17 @@
   const touch = window.matchMedia("(hover: none)").matches;
   let busy = false;
 
+  /* Suggestions: four chips drawn from all 25 topics. The set changes on each
+     visit and after each answer. Topics this user asks often come first.
+     The counts live in this browser only (localStorage), so there is no server. */
+  const POOL = window.CampusKB.KB.map(function (e) {
+    return { id: e.id, q: e.question };
+  });
+  const FREQ_KEY = "campusDesk.freq.v1";
+  const SHOWN = 4;
+  const askedIds = {};
+  let shownIds = {};
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -39,6 +50,91 @@
       run(event);
     });
     node.addEventListener("click", run);
+  }
+
+  function loadFreq() {
+    try {
+      return JSON.parse(window.localStorage.getItem(FREQ_KEY)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function bumpFreq(id) {
+    const freq = loadFreq();
+    freq[id] = (freq[id] || 0) + 1;
+    try {
+      window.localStorage.setItem(FREQ_KEY, JSON.stringify(freq));
+    } catch (e) {
+      /* Storage is off (private mode). Suggestions still rotate. */
+    }
+  }
+
+  function shuffle(list) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function pickSuggestions(count) {
+    const freq = loadFreq();
+    /* Prefer topics not asked yet in this visit; fall back to all topics. */
+    const unused = POOL.filter(function (p) {
+      return !askedIds[p.id];
+    });
+    const source = unused.length >= count ? unused : POOL;
+
+    /* Up to two chips are the topics this user asks most. */
+    const top = source
+      .filter(function (p) {
+        return (freq[p.id] || 0) > 0;
+      })
+      .sort(function (a, b) {
+        return (freq[b.id] || 0) - (freq[a.id] || 0);
+      })
+      .slice(0, 2);
+    const picked = top.slice();
+    const rest = shuffle(
+      source.filter(function (p) {
+        return picked.indexOf(p) < 0;
+      })
+    );
+    /* Chips that were not on screen last time come first. */
+    rest.sort(function (a, b) {
+      return (shownIds[a.id] ? 1 : 0) - (shownIds[b.id] ? 1 : 0);
+    });
+    while (picked.length < count && rest.length) picked.push(rest.shift());
+    return shuffle(picked);
+  }
+
+  function renderSuggestions() {
+    let picks = pickSuggestions(SHOWN);
+    const lastKey = Object.keys(shownIds).sort().join(",");
+    for (let tries = 0; tries < 8; tries++) {
+      const key = picks
+        .map(function (p) {
+          return p.id;
+        })
+        .sort()
+        .join(",");
+      if (key !== lastKey) break;
+      picks = pickSuggestions(SHOWN);
+    }
+    shownIds = {};
+    sugg.innerHTML = "";
+    picks.forEach(function (p) {
+      const chip = el("button", "", p.q);
+      chip.type = "button";
+      chip.dataset.q = p.q;
+      sugg.appendChild(chip);
+      shownIds[p.id] = true;
+    });
+    sugg.scrollLeft = 0;
   }
 
   function bubble(role, text) {
@@ -132,6 +228,11 @@
       const result = engine.ask(question);
       typing.remove();
       addAnswer(result.answer, result);
+      if (result.type === "kb") {
+        askedIds[result.id] = true;
+        bumpFreq(result.id);
+      }
+      renderSuggestions();
       busy = false;
       /* Focus is not moved back to the input, so the keyboard does not reopen. */
     }, 420);
@@ -189,6 +290,7 @@
     document.body.classList.remove("chatting");
     input.value = "";
     input.blur();
+    renderSuggestions();
   });
 
   /* Phone keyboard: free up space while typing, and keep the last message in view. */
@@ -206,4 +308,6 @@
       if (document.activeElement === input) scrollDown();
     });
   }
+
+  renderSuggestions();
 })();
